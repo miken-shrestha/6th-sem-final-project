@@ -1,0 +1,101 @@
+{% extends 'gold_app/base.html' %}
+{% load humanize %}
+
+{% block title %}Predict Gold Prices with AI - GoldPredict{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-5 bg-light">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <h1 class="display-4 fw-bold text-secondary mb-4">
+                <i class="bi bi-gem text-warning"></i> Predict Gold Prices with AI
+            </h1>
+            <p class="lead text-muted mb-4">
+                Harness the power of machine learning to forecast gold prices. Our Random Forest algorithm analyzes historical data to provide accurate predictions.
+            </p>
+            
+            <!-- Current Market Price Block - FIXED -->
+            <div class="card shadow-lg border-0 mb-5">
+                <div class="card-header bg-warning text-dark py-3">
+                    <h4 class="mb-0"><i class="bi bi-graph-up"></i> Current Market</h4>
+                </div>
+                <div class="card-body py-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-center border-end">
+                            <div class="mb-3">
+                                <small class="text-muted">Updated:</small>
+                                <div class="h5 text-primary">
+                                    {{ current_date|date:"F d, Y" }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-center">
+                            <div class="mb-3">
+                                <small class="text-muted">Current Gold Price (per tola)</small>
+                                <div class="h2 fw-bold text-warning">
+                                    रु {{ latest_price|floatformat:0|intcomma }}
+                                </div>
+                                <small class="text-muted">Nepal Market Rate</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <a href="{% url 'register' %}" class="btn btn-warning btn-lg w-100 py-3 fw-bold">
+                        <i class="bi bi-rocket-takeoff"></i> Get Started
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg w-100 py-3 fw-bold">
+                        <i class="bi bi-box-arrow-in-right"></i> Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Why Choose GoldPredict Section -->
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <h2 class="text-center mb-5 fw-bold text-secondary">Why Choose GoldPredict?</h2>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-cpu fs-2 text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold">AI-Powered Predictions</h5>
+                        <p class="text-muted">Advanced machine learning algorithms analyze market patterns for accurate gold price forecasts.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-graph-up-arrow fs-2 text-success"></i>
+                        </div>
+                        <h5 class="fw-bold">Real-time Data</h5>
+                        <p class="text-muted">Get the latest gold prices with automatic daily updates and historical data analysis.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 80px; height: 80px;">
+                            <i class="bi bi-shield-check fs-2 text-info"></i>
+                        </div>
+                        <h5 class="fw-bold">Nepal Market Focus</h5>
+                        <p class="text-muted">Specifically tailored for Nepal gold market with local price trends and patterns.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

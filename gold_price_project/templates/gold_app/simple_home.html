@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Gold Price Prediction - Simple</title>
+</head>
+<body>
+    <h1>Gold Price Prediction (Simple Version)</h1>
+    <form method="POST" action="{% url 'simple_predict' %}">
+        {% csrf_token %}
+        <input type="number" name="spx" placeholder="S&P 500" required>
+        <input type="number" name="usd" placeholder="USD Value" required>
+        <button type="submit">Predict Gold Price</button>
+    </form>
+</body>
+</html>

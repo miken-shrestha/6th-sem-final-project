@@ -1,0 +1,408 @@
+{% extends 'gold_app/base.html' %}
+{% load humanize %}
+
+{% block title %}Admin Dashboard - Gold Price Prediction{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold text-danger">
+                    <i class="bi bi-shield-check"></i> Admin Dashboard
+                </h2>
+                <p class="text-muted">System overview and user management</p>
+            </div>
+            <div>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-speedometer2"></i> User Dashboard
+                </a>
+                <a href="{% url 'manual_daily_update' %}" class="btn btn-warning btn-sm">
+                    <i class="bi bi-arrow-clockwise"></i> Manual Update
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Overview Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="stat-card bg-primary text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label text-white-50">Total Users</div>
+                    <div class="stat-value text-white">{{ stats.total_users }}</div>
+                    <small class="text-white-50">
+                        <i class="bi bi-people"></i> Registered users
+                    </small>
+                </div>
+                <div>
+                    <i class="bi bi-people-fill fs-1 text-white opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card bg-success text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label text-white-50">Total Predictions</div>
+                    <div class="stat-value text-white">{{ stats.total_predictions }}</div>
+                    <small class="text-white-50">
+                        <i class="bi bi-stars"></i> All predictions
+                    </small>
+                </div>
+                <div>
+                    <i class="bi bi-graph-up fs-1 text-white opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card bg-info text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label text-white-50">Gold Prices</div>
+                    <div class="stat-value text-white">{{ stats.total_prices }}</div>
+                    <small class="text-white-50">
+                        <i class="bi bi-database"></i> Price records
+                    </small>
+                </div>
+                <div>
+                    <i class="bi bi-gem fs-1 text-white opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card bg-warning text-dark">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">Active Today</div>
+                    <div class="stat-value">{{ stats.active_today }}</div>
+                    <small class="text-muted">
+                        <i class="bi bi-activity"></i> Users active today
+                    </small>
+                </div>
+                <div>
+                    <i class="bi bi-lightning-charge fs-1 text-dark opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Price Statistics -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-currency-exchange"></i> Gold Price Statistics (Last 30 Days)
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <h6>Average Price</h6>
+                        <h4 class="text-primary">रु {{ stats.price_stats.avg_price|default:0|floatformat:0|intcomma }}</h4>
+                        <small class="text-muted">30-day average</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h6>Highest Price</h6>
+                        <h4 class="text-success">रु {{ stats.price_stats.max_price|default:0|floatformat:0|intcomma }}</h4>
+                        <small class="text-muted">Peak price</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h6>Lowest Price</h6>
+                        <h4 class="text-danger">रु {{ stats.price_stats.min_price|default:0|floatformat:0|intcomma }}</h4>
+                        <small class="text-muted">Lowest price</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h6>Price Range</h6>
+                        <h4 class="text-warning">रु {{ stats.price_range|default:0|floatformat:0|intcomma }}</h4>
+                        <small class="text-muted">Max - Min difference</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Recent Users -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-people"></i> Recent Users</span>
+                <span class="badge bg-primary">{{ stats.recent_users|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if stats.recent_users %}
+                    <div class="list-group list-group-flush">
+                        {% for user_profile in stats.recent_users %}
+                            <div class="list-group-item px-0">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ user_profile.user.username }}</strong>
+                                        <br>
+                                        <small class="text-muted">
+                                            <i class="bi bi-envelope"></i> {{ user_profile.user.email }}
+                                        </small>
+                                        <br>
+                                        <small class="text-muted">
+                                            <i class="bi bi-calendar"></i> Joined {{ user_profile.user.date_joined|date:"M d, Y" }}
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge bg-info">
+                                            {{ user_profile.user.predictions.count }} predictions
+                                        </span>
+                                        <br>
+                                        <small class="text-muted">
+                                            Last login: 
+                                            {% if user_profile.user.last_login %}
+                                                {{ user_profile.user.last_login|timesince }} ago
+                                            {% else %}
+                                                Never
+                                            {% endif %}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-people fs-1 text-muted d-block mb-2"></i>
+                        <p class="text-muted">No users registered yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Predictions -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-stars"></i> Recent Predictions</span>
+                <span class="badge bg-success">{{ stats.recent_predictions|length }}</span>
+            </div>
+            <div class="card-body">
+                {% if stats.recent_predictions %}
+                    <div class="list-group list-group-flush">
+                        {% for prediction in stats.recent_predictions %}
+                            <div class="list-group-item px-0">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>{{ prediction.user.username }}</strong>
+                                        <br>
+                                        <small class="text-muted">
+                                            रु {{ prediction.predicted_price|floatformat:0|intcomma }}
+                                            for {{ prediction.target_date|date:"M d" }}
+                                        </small>
+                                        {% if prediction.actual_price %}
+                                        <br>
+                                        <small class="text-success">
+                                            Actual: रु {{ prediction.actual_price|floatformat:0|intcomma }}
+                                        </small>
+                                        {% endif %}
+                                    </div>
+                                    <div class="text-end">
+                                        {% if prediction.accuracy_percentage %}
+                                            {% if prediction.accuracy_percentage >= 95 %}
+                                                <span class="badge bg-success">
+                                            {% elif prediction.accuracy_percentage >= 90 %}
+                                                <span class="badge bg-primary">
+                                            {% elif prediction.accuracy_percentage >= 85 %}
+                                                <span class="badge bg-warning">
+                                            {% else %}
+                                                <span class="badge bg-danger">
+                                            {% endif %}
+                                                {{ prediction.accuracy_percentage|floatformat:1 }}%
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Pending</span>
+                                        {% endif %}
+                                        <br>
+                                        <small class="text-muted">
+                                            {{ prediction.prediction_date|date:"M d" }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-stars fs-1 text-muted d-block mb-2"></i>
+                        <p class="text-muted">No predictions made yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-tools"></i> Admin Actions
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <a href="{% url 'manual_daily_update' %}" class="btn btn-warning btn-lg w-100 mb-2">
+                            <i class="bi bi-arrow-clockwise"></i><br>
+                            Run Daily Update
+                        </a>
+                        <small class="text-muted">Manually trigger price update</small>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{% url 'train_model' %}" class="btn btn-info btn-lg w-100 mb-2" onclick="return confirm('Train ML model? This may take a few minutes.')">
+                            <i class="bi bi-cpu"></i><br>
+                            Train Model
+                        </a>
+                        <small class="text-muted">Retrain prediction model</small>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{% url 'delete_data' %}" class="btn btn-outline-danger btn-lg w-100 mb-2" onclick="return confirm('⚠️ WARNING: This will delete ALL data! Are you sure?')">
+                            <i class="bi bi-trash"></i><br>
+                            Delete All Data
+                        </a>
+                        <small class="text-muted">Clear all prices & predictions</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Information -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> System Information
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Auto-Update Status</h6>
+                        <p>
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Task Scheduler:</strong> Active (Daily at 6:53 PM)
+                        </p>
+                        <p>
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Batch File:</strong> Configured
+                        </p>
+                        <p>
+                            <i class="bi bi-check-circle text-success"></i>
+                            <strong>Management Command:</strong> Ready
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Next Scheduled Update</h6>
+                        <p class="text-primary">
+                            <i class="bi bi-clock"></i>
+                            <strong>Today at 6:53 PM</strong>
+                        </p>
+                        <h6>Last Manual Update</h6>
+                        <p class="text-muted">
+                            <i class="bi bi-person-check"></i>
+                            {% if last_manual_update %}
+                                {{ last_manual_update|timesince }} ago
+                            {% else %}
+                                Never
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Add admin-specific JavaScript here if needed
+    document.addEventListener('DOMContentLoaded', function() {
+        // Add animations to admin cards
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, index * 100);
+        });
+    });
+</script>
+
+<style>
+.stat-card {
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0.5rem 0;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+}
+
+.card-header {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-bottom: 1px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+    padding: 1rem 1.5rem;
+}
+
+.list-group-item {
+    border: none;
+    border-bottom: 1px solid #f1f3f4;
+    padding: 1rem 0;
+}
+
+.list-group-item:last-child {
+    border-bottom: none;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+</style>
+{% endblock %}

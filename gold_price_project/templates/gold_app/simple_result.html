@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Prediction Result</title>
+</head>
+<body>
+    <h1>Predicted Gold Price: ${{ predicted_price }}</h1>
+    <p>Based on S&P 500: {{ spx }} and USD: {{ usd }}</p>
+    <a href="{% url 'simple_home' %}">Make Another Prediction</a>
+</body>
+</html>

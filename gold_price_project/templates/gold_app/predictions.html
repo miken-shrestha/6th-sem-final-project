@@ -1,0 +1,522 @@
+{% extends 'gold_app/base.html' %}
+{% load humanize %}
+
+{% block title %}Your Predictions - Gold Price Prediction{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h2 class="fw-bold text-secondary">
+                    <i class="bi bi-stars"></i> Your Predictions
+                </h2>
+                <p class="text-muted">View all your gold price predictions and their accuracy.</p>
+            </div>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">TOTAL PREDICTIONS</div>
+                    <div class="stat-value text-primary">
+                        {{ stats.total_predictions }}
+                    </div>
+                    <small class="text-muted">
+                        <i class="bi bi-list-ul"></i> All predictions made
+                    </small>
+                </div>
+                <div>
+                    <i class="bi bi-bar-chart fs-1 text-primary opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">COMPLETED</div>
+                    <div class="stat-value text-success">
+                        {{ stats.completed_predictions }}
+                    </div>
+                    <small class="text-muted">
+                        <i class="bi bi-check-circle"></i> With actual results
+                    </small>
+                </div>
+                <div>
+                    <i class="bi bi-check-circle fs-1 text-success opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="stat-label">PENDING</div>
+                    <div class="stat-value text-warning">
+                        <!-- FIXED: Simple calculation -->
+                        {{ stats.total_predictions|add:"0"|add:"-"|add:stats.completed_predictions }}
+                    </div>
+                    <small class="text-muted">
+                        <i class="bi bi-clock"></i> Awaiting results
+                    </small>
+                </div>
+                <div>
+                    <i class="bi bi-clock fs-1 text-warning opacity-25"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Accuracy Card -->
+{% if stats.completed_predictions > 0 %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-success">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-trophy"></i> Prediction Performance
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-6">
+                        <h4 class="text-success fw-bold">{{ stats.avg_accuracy }}%</h4>
+                        <p class="mb-0">Average Accuracy</p>
+                        <small class="text-muted">Across all completed predictions</small>
+                    </div>
+                    <div class="col-md-6">
+                        <h4 class="text-primary fw-bold">{{ stats.member_since|date:"M Y" }}</h4>
+                        <p class="mb-0">Member Since</p>
+                        <small class="text-muted">Predicting since</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- Predictions List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> All Predictions
+                <span class="badge bg-info float-end">Auto-Updated</span>
+            </div>
+            <div class="card-body">
+                {% if predictions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Prediction Date</th>
+                                    <th>Target Date</th>
+                                    <th>Predicted Price</th>
+                                    <th>Actual Price</th>
+                                    <th>Accuracy</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prediction in predictions %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ prediction.prediction_date|date:"M d, Y" }}</strong>
+                                        </td>
+                                        <td>
+                                            {{ prediction.target_date|date:"M d, Y" }}
+                                            {% if prediction.target_date < today %}
+                                                <br><small class="text-muted">Past</small>
+                                            {% elif prediction.target_date == today %}
+                                                <br><small class="text-warning">Today</small>
+                                            {% else %}
+                                                <br><small class="text-info">Future</small>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <span class="fw-bold text-primary">रु {{ prediction.predicted_price|floatformat:0|intcomma }}</span>
+                                        </td>
+                                        <td>
+                                            {% if prediction.actual_price %}
+                                                <span class="fw-bold text-success">रु {{ prediction.actual_price|floatformat:0|intcomma }}</span>
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if prediction.accuracy_percentage %}
+                                                {% if prediction.accuracy_percentage >= 95 %}
+                                                    <span class="badge bg-success fs-6">
+                                                {% elif prediction.accuracy_percentage >= 90 %}
+                                                    <span class="badge bg-primary fs-6">
+                                                {% elif prediction.accuracy_percentage >= 85 %}
+                                                    <span class="badge bg-warning fs-6">
+                                                {% else %}
+                                                    <span class="badge bg-danger fs-6">
+                                                {% endif %}
+                                                    {{ prediction.accuracy_percentage|floatformat:1 }}%
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-secondary fs-6">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if prediction.actual_price %}
+                                                <span class="badge bg-success">Completed</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">Pending</span>
+                                                <br>
+                                                <small class="text-muted">
+                                                    Confidence: {{ prediction.confidence_score|floatformat:1 }}
+                                                </small>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+                        <h5 class="text-muted mb-3">No predictions yet</h5>
+                        <p class="text-muted mb-4">Make your first prediction to get started!</p>
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-magic"></i> Create Your First Prediction
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning-charge"></i> Quick Actions
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <button class="btn btn-primary w-100 py-3" id="predictBtn">
+                            <i class="bi bi-magic"></i> Generate New Prediction
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-outline-secondary w-100 py-3" id="viewFutureBtn">
+                            <i class="bi bi-calendar-week"></i> View 7-Day Forecast
+                        </button>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-speedometer2"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+                
+                <div id="predictionResult" class="mt-3" style="display: none;">
+                    <div class="alert alert-success">
+                        <h5 class="alert-heading"><i class="bi bi-check-circle"></i> Prediction Created Successfully!</h5>
+                        <p class="mb-0">
+                            <strong>Predicted Price:</strong> रु <span id="predictedPrice"></span><br>
+                            <strong>Target Date:</strong> <span id="targetDate"></span><br>
+                            <strong>Confidence:</strong> <span id="confidence"></span>%
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Future Predictions Modal -->
+<div class="modal fade" id="futureModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-calendar-week"></i> 7-Day Gold Price Forecast</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="futureLoading" class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Generating market predictions...</p>
+                </div>
+                <div id="futureContent" style="display: none;">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Based on current market trends and historical data
+                    </div>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="futureChart"></canvas>
+                    </div>
+                    <div class="table-responsive mt-3">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Predicted Price</th>
+                                    <th>Confidence</th>
+                                    <th>Trend</th>
+                                </tr>
+                            </thead>
+                            <tbody id="futureTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Generate prediction
+    document.getElementById('predictBtn').addEventListener('click', function() {
+        const btn = this;
+        const originalText = btn.innerHTML;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Analyzing Market...';
+        
+        fetch('{% url "create_prediction" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('predictedPrice').textContent = parseFloat(data.prediction.predicted_price).toLocaleString('en-US', {maximumFractionDigits: 0});
+                document.getElementById('targetDate').textContent = new Date(data.prediction.target_date).toLocaleDateString();
+                document.getElementById('confidence').textContent = (data.prediction.confidence_score * 100).toFixed(1);
+                document.getElementById('predictionResult').style.display = 'block';
+                
+                // Scroll to result
+                document.getElementById('predictionResult').scrollIntoView({ behavior: 'smooth' });
+                
+                setTimeout(() => {
+                    location.reload();
+                }, 3000);
+            } else {
+                alert('Error creating prediction: ' + (data.error || 'Please try again later.'));
+            }
+        })
+        .catch(error => {
+            alert('Network error. Please check your connection and try again.');
+            console.error('Prediction error:', error);
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = originalText;
+        });
+    });
+    
+    // View future predictions
+    document.getElementById('viewFutureBtn').addEventListener('click', function() {
+        const modal = new bootstrap.Modal(document.getElementById('futureModal'));
+        modal.show();
+        
+        document.getElementById('futureLoading').style.display = 'block';
+        document.getElementById('futureContent').style.display = 'none';
+        
+        fetch('{% url "api_future_predictions" %}?days=7')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    const predictions = data.data;
+                    
+                    // Create chart
+                    const futureCtx = document.getElementById('futureChart').getContext('2d');
+                    
+                    // Clear previous chart if exists
+                    if (window.futureChartInstance) {
+                        window.futureChartInstance.destroy();
+                    }
+                    
+                    window.futureChartInstance = new Chart(futureCtx, {
+                        type: 'line',
+                        data: {
+                            labels: predictions.map(p => p.date),
+                            datasets: [{
+                                label: 'Predicted Gold Price',
+                                data: predictions.map(p => p.price),
+                                borderColor: '#28a745',
+                                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4,
+                                pointBackgroundColor: '#28a745',
+                                pointBorderColor: '#ffffff',
+                                pointBorderWidth: 2
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    display: false
+                                },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            return 'Predicted: रु ' + context.parsed.y.toLocaleString('en-US', {maximumFractionDigits: 0});
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: false,
+                                    ticks: {
+                                        callback: function(value) {
+                                            return 'रु ' + value.toLocaleString('en-US', {maximumFractionDigits: 0});
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    
+                    // Populate table
+                    const tbody = document.getElementById('futureTableBody');
+                    tbody.innerHTML = '';
+                    predictions.forEach((p, index) => {
+                        const price = parseFloat(p.price);
+                        const confidence = parseFloat(p.confidence);
+                        const trend = index > 0 ? (price > parseFloat(predictions[index-1].price) ? 'up' : 'down') : 'stable';
+                        
+                        const row = `
+                            <tr>
+                                <td><strong>${p.date}</strong></td>
+                                <td>
+                                    <span class="price-badge fw-bold">रु ${price.toLocaleString('en-US', {maximumFractionDigits: 0})}</span>
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar ${confidence > 0.8 ? 'bg-success' : confidence > 0.7 ? 'bg-warning' : 'bg-danger'}" 
+                                             style="width: ${confidence * 100}%">
+                                            ${(confidence * 100).toFixed(0)}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    ${trend === 'up' ? '<i class="bi bi-arrow-up-circle text-success"></i> Up' : 
+                                      trend === 'down' ? '<i class="bi bi-arrow-down-circle text-danger"></i> Down' : 
+                                      '<i class="bi bi-dash-circle text-secondary"></i> Stable'}
+                                </td>
+                            </tr>
+                        `;
+                        tbody.innerHTML += row;
+                    });
+                    
+                    document.getElementById('futureLoading').style.display = 'none';
+                    document.getElementById('futureContent').style.display = 'block';
+                } else {
+                    alert('Error loading predictions: ' + (data.error || 'Please try again later.'));
+                    modal.hide();
+                }
+            })
+            .catch(error => {
+                alert('Error loading predictions. Please check your connection and try again.');
+                console.error('Future predictions error:', error);
+                modal.hide();
+            });
+    });
+
+    // Add context for today's date
+    const today = new Date().toISOString().split('T')[0];
+</script>
+
+<style>
+.stat-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    border: 1px solid #e9ecef;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #6c757d;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0.5rem 0;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.08);
+}
+
+.card-header {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-bottom: 1px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+    padding: 1rem 1.5rem;
+}
+
+.price-badge {
+    background: linear-gradient(135deg, #28a745, #20c997);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-weight: 600;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.alert {
+    border-radius: 10px;
+    border: none;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: #495057;
+    background-color: #f8f9fa;
+}
+</style>
+{% endblock %}
